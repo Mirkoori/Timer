@@ -282,7 +282,7 @@ async function baseUrl() {
   const local = ['localhost', '127.0.0.1', '[::1]', '::1'].includes(location.hostname);
   if (!local) return { base: location.href, ips: [] };
   try {
-    const info = await (await fetch('/api/info', { cache: 'no-store' })).json();
+    const info = await (await fetch('api/info', { cache: 'no-store' })).json();
     if (info.ips && info.ips.length) return { base: `${location.protocol}//${info.ips[0]}:${location.port || (location.protocol === 'https:' ? 443 : 80)}/`, ips: info.ips };
   } catch { /* si usa l'indirizzo corrente */ }
   return { base: location.href, ips: [] };

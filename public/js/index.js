@@ -27,7 +27,7 @@ if (recent.length) {
 
 // Se la pagina è servita dal server in rete locale, mostra l'indirizzo da aprire dagli altri dispositivi.
 try {
-  const info = await (await fetch('/api/info', { cache: 'no-store' })).json();
+  const info = await (await fetch('api/info', { cache: 'no-store' })).json();
   if (info.app === 'palco-timer' && info.ips && info.ips.length) {
     const lan = $('#lan');
     lan.hidden = false;

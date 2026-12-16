@@ -45,7 +45,7 @@ async function probeServer() {
   try {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), 1200);
-    const r = await fetch('/api/ping', { signal: ctl.signal, cache: 'no-store' });
+    const r = await fetch('api/ping', { signal: ctl.signal, cache: 'no-store' });
     clearTimeout(t);
     if (!r.ok) return null;
     const info = await r.json();
@@ -76,7 +76,7 @@ function connectServer({ room, role, onState, onStatus }) {
   function open() {
     onStatus('connecting');
     const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    ws = new WebSocket(`${proto}//${location.host}/ws?room=${encodeURIComponent(room)}&role=${role}`);
+    ws = new WebSocket(`${proto}//${location.host}${location.pathname.replace(/[^/]*$/, '')}ws?room=${encodeURIComponent(room)}&role=${role}`);
     ws.onopen = () => { retry = 0; onStatus('online'); };
     ws.onmessage = (ev) => {
       let m;
@@ -131,7 +131,7 @@ function connectHost({ room, onState, onStatus }) {
   }, 250);
 
   function open() {
-    ws = new WebSocket(`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/ws?room=${encodeURIComponent(room)}&role=host`);
+    ws = new WebSocket(`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}${location.pathname.replace(/[^/]*$/, '')}ws?room=${encodeURIComponent(room)}&role=host`);
     ws.onopen = () => { retry = 0; push(); };
     ws.onmessage = (ev) => {
       const text = String(ev.data);
