@@ -298,6 +298,7 @@ dom.btnLinks.addEventListener('click', async () => {
   const viewer = pageUrl('viewer.html', room, base);
   const moderator = pageUrl('moderator.html', room, base);
   const local = link.mode === 'local';
+  const cloud = link.mode === 'cloud';
   dlgLinks.dataset.mode = local ? 'local' : 'server';
   $('#openViewer').href = viewer;
   $('#openModerator').href = moderator;
@@ -307,7 +308,9 @@ dom.btnLinks.addEventListener('click', async () => {
     $('#qrViewer').innerHTML = qr(viewer);
     $('#qrModerator').innerHTML = qr(moderator);
   }
-  $('#linksNote').textContent = !local
+  $('#linksNote').textContent = cloud
+    ? 'Gli altri dispositivi inquadrano il QR o aprono l\'indirizzo, anche da un\'altra rete: serve internet. Possono anche aprire il sito e scrivere il codice dell\'evento, scegliendo schermo relatore o moderatore.'
+    : !local
     ? `Per usare altri dispositivi: devono essere sulla stessa rete Wi-Fi o hotspot di questo, non serve internet. Per usarli su questo stesso dispositivo, usa i pulsanti.${ips.length > 1 ? ` Se un indirizzo non si apre, prova con un altro di questo dispositivo: ${ips.join(', ')}.` : ''}`
     : 'Senza server gli schermi si aprono in un\'altra finestra o scheda di questo stesso browser: il codice e il QR non funzionerebbero da un altro dispositivo. Per collegare più dispositivi avvia il server con npm start.';
   dlgLinks.showModal();

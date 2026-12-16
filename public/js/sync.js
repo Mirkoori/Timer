@@ -4,16 +4,28 @@
 //   funziona tra dispositivi diversi, si riconnette da sola.
 // Modalità "locale": nessun server (es. pagina aperta da hosting statico). Le schede dello STESSO
 //   browser si parlano via BroadcastChannel; la scheda controller tiene lo stato.
+// Modalità "cloud": pagina su hosting statico (es. GitHub Pages) con internet. I dispositivi si parlano
+//   tramite Supabase Realtime, su qualsiasi rete: basta il codice della stanza (vedi cloud.js).
 //
 // In entrambi i casi la pagina riceve lo stato completo e calcola da sola il tempo mostrato
 // (scadenza assoluta meno ora corrente): se la connessione cade il timer continua a scorrere giusto.
 import { reduce, tick, defaultState, canSend, proRequired } from './core.js';
 import { inApp, isPro } from './pro.js';
+import { CLOUD } from './config.js';
+import { connectCloud, openSupabaseChannel } from './cloud.js';
 
 /** @returns {Promise<{mode:'server'|'local', state:object|null, now:()=>number, send:(a:object)=>void, close:()=>void}>} */
 export async function connect({ room, role, onState, onStatus }) {
   const mode = await probeServer();
-  if (!mode) return connectLocal({ room, role, onState, onStatus });
+  if (!mode) {
+    if (CLOUD && /^https?:$/.test(location.protocol)) {
+      try {
+        const channel = await openSupabaseChannel(room, CLOUD);
+        return await connectCloud({ room, role, onState, onStatus }, { channel });
+      } catch { /* libreria non raggiungibile (niente internet): si ripiega sulla modalità locale */ }
+    }
+    return connectLocal({ room, role, onState, onStatus });
+  }
   // Nell'app il server è un "ponte": lo stato lo tiene il controller aperto su questo stesso dispositivo.
   if (mode === 'relay' && role === 'controller' && isLoopback()) return connectHost({ room, onState, onStatus });
   return connectServer({ room, role, onState, onStatus });
