@@ -19,10 +19,14 @@ export async function connect({ room, role, onState, onStatus }) {
   const mode = await probeServer();
   if (!mode) {
     if (CLOUD && /^https?:$/.test(location.protocol)) {
+      let channel = null;
       try {
-        const channel = await openSupabaseChannel(room, CLOUD);
+        channel = await openSupabaseChannel(room, CLOUD);
         return await connectCloud({ room, role, onState, onStatus }, { channel });
-      } catch { /* libreria non raggiungibile (niente internet): si ripiega sulla modalità locale */ }
+      } catch {
+        // libreria non raggiungibile (niente internet): si ripiega sulla modalità locale, senza lasciare il canale aperto
+        try { if (channel) channel.close(); } catch { /* già chiuso */ }
+      }
     }
     return connectLocal({ room, role, onState, onStatus });
   }

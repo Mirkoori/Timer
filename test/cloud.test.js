@@ -142,3 +142,18 @@ test('lo scarto di orologio tra dispositivi viene compensato', async () => {
   void clock;
   c.close(); v.close();
 });
+
+test('lo stato iniziale del controller arriva dopo che connectCloud ha risposto (la pagina non è ancora pronta)', async () => {
+  const hub = makeHub();
+  let resolved = false;
+  let calledBeforeResolve = false;
+  const p = connectCloud(
+    { room: 'CLD8', role: 'controller', onState: () => { if (!resolved) calledBeforeResolve = true; }, onStatus: () => {} },
+    { channel: hub.peer(), storage: mem(), ...fast },
+  );
+  const link = await p;
+  resolved = true;
+  assert.equal(calledBeforeResolve, false);
+  await wait(20);
+  link.close();
+});

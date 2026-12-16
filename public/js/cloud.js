@@ -145,8 +145,9 @@ export async function connectCloud({ room, role, onState, onStatus }, deps = {})
       if (next !== state) commit(next);
     }, 250);
     beatTimer = setInterval(() => { if (online) channel.send('time', { serverNow: nowFn() }); }, beat);
-    onStatus(online ? 'online' : 'connecting');
-    onState(state);
+    // Come nelle altre modalità, lo stato iniziale arriva dopo che la pagina ha finito di prepararsi:
+    // se la pagina non è pronta, un errore qui farebbe ripiegare sulla modalità locale lasciando un controller fantasma.
+    setTimeout(() => { if (!closed) { onStatus(online ? 'online' : 'connecting'); onState(state); } }, 0);
   }
 
   function stepDown() {
